@@ -9,14 +9,18 @@ Le relais entre Internet et Strata Core. Il se pose dans la DMZ ; le Core reste 
 
 ## Installer
 
-Ubuntu ou Debian, x86-64 :
+Ubuntu ou Debian (x86-64), ou un Mac (macOS 12 ou plus, Intel ou Apple) :
 
 ```
 curl -fsSL https://github.com/DamienP2/Strata-Gate/releases/latest/download/install.sh | sudo bash
 ```
 
 À la fin, un code s'affiche : le donner au Core. Un autre code : `sudo strata-gate code`.
-Le journal : `journalctl -u strata-gate -f`.
+Le journal : `journalctl -u strata-gate -f` ; sur un Mac,
+`sudo tail -f "/Library/Application Support/Strata Gate/gate.log"`.
+
+Sur un Mac, Gate est un service (`fr.strata.gate`) : il démarre avec lui, sans session ouverte, et
+l'empêche de se mettre en veille. Pour une vraie DMZ, préférer Linux.
 
 ## Ports
 

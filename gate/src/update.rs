@@ -10,6 +10,9 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 /// Le programme que lance le service, dans le dossier de Gate (il n'est jamais lancé en root).
 pub const PROGRAM: &str = "bin/strata-gate";
 
+/// Celui des programmes publiés qui tourne ici.
+pub const SYSTEM: &str = if cfg!(target_os = "macos") { "macos-universal" } else { "linux-x86_64" };
+
 pub async fn receive(g: &Arc<Gate>, version: String, size: u64, sha256: String, mut w: quinn::SendStream, r: quinn::RecvStream) {
     let r = take(g, &version, size, &sha256, r).await;
     let ok = r.is_ok();

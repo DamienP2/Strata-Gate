@@ -22,3 +22,23 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - run: bash -n scripts/install.sh
+
+  # Sur un vrai Mac : les tests, puis l'installation, deux fois (la seconde met à jour).
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --locked
+      - run: cargo build --locked -p strata-gate
+      - name: Installation
+        run: |
+          /bin/bash -n scripts/install.sh
+          for _ in 1 2; do sudo /bin/bash scripts/install.sh target/debug/strata-gate; done
+          sudo strata-gate status
+          sudo strata-gate code | grep -E '^[A-Z0-9]{4}-[A-Z0-9]{4}$'
+          curl -sk -o /dev/null --connect-timeout 5 https://127.0.0.1/ || [ $? -ne 7 ]
+          sudo lsof -nP -a -u _stratagate -i | tee /dev/stderr | grep -q ':443 (LISTEN)'
+          sudo lsof -nP -a -u _stratagate -i UDP | grep -q ':7443'
+          sudo pkill -9 -u _stratagate -x strata-gate; sleep 4; pgrep -u _stratagate -x strata-gate

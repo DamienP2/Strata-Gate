@@ -23,20 +23,26 @@ pub struct Gate {
     pub cores: cores::Cores,
 }
 
+/// Le dossier de Gate, s'il n'est pas dit.
+#[cfg(not(target_os = "macos"))]
+const DATA: &str = "/var/lib/strata-gate";
+#[cfg(target_os = "macos")]
+const DATA: &str = "/Library/Application Support/Strata Gate";
+
 const HELP: &str = "strata-gate — le relais entre Internet et Strata Core
 
   strata-gate run      démarre le relais (fait par le service)
   strata-gate code     donne un code pour relier un Core (valable une heure)
   strata-gate status   montre les Core reconnus
 
-  --data <dossier>     /var/lib/strata-gate
+  --data <dossier>     le dossier de Gate
   --link <port>        le port UDP où les Core se relient (7443)
   --https <port>       le port des pages (443)
   --private            autorise les adresses privées pour ce qu'un Core va chercher";
 
 fn main() {
     let mut a = std::env::args().skip(1);
-    let (mut what, mut dir) = (String::new(), PathBuf::from("/var/lib/strata-gate"));
+    let (mut what, mut dir) = (String::new(), PathBuf::from(DATA));
     let (mut link, mut https, mut private) = (strata_gate_link::PORT, 443, false);
     let port = |v: Option<String>| v.and_then(|v| v.parse::<u16>().ok()).unwrap_or_else(|| stop("un numéro de port est attendu"));
     while let Some(x) = a.next() {

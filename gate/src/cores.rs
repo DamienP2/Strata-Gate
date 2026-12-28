@@ -191,7 +191,7 @@ async fn welcome(g: &Arc<Gate>, conn: &quinn::Connection, fingerprint: &str, v: 
         None if store::cores(&g.dir).iter().any(|c| c.fingerprint == fingerprint) => None,
         None => return no("unknown"),
     };
-    ToCore::Welcome { v: VERSION, version: env!("CARGO_PKG_VERSION").into(), proof: mine }
+    ToCore::Welcome { v: VERSION, version: env!("CARGO_PKG_VERSION").into(), system: update::SYSTEM.into(), proof: mine }
 }
 
 /// Ferme tout ce que ce Core avait ouvert.
