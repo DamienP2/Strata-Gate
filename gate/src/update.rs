@@ -1,14 +1,14 @@
 //! Une version neuve, donnée par le Core : Gate n'a besoin ni de GitHub ni d'une clé.
 //!
-//! Le fichier reçu est vérifié (sa taille, son empreinte, la version qu'il dit être), posé à côté,
-//! puis Gate s'arrête : le service met la version neuve en place et repart (`strata-gate.service`).
+//! Le fichier reçu est vérifié (sa taille, son empreinte, la version qu'il dit être) et
+//! prend la place de l'ancien, puis Gate s'arrête : le service repart sur la version neuve.
 use crate::Gate;
 use std::{os::unix::fs::PermissionsExt, sync::Arc, time::Duration};
 use strata_gate_link::{tls, write, Opened};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-/// Le nom sous lequel le service cherche une version à mettre en place.
-pub const NEW: &str = "strata-gate.new";
+/// Le programme que lance le service, dans le dossier de Gate (il n'est jamais lancé en root).
+pub const PROGRAM: &str = "bin/strata-gate";
 
 pub async fn receive(g: &Arc<Gate>, version: String, size: u64, sha256: String, mut w: quinn::SendStream, r: quinn::RecvStream) {
     let r = take(g, &version, size, &sha256, r).await;
@@ -53,5 +53,7 @@ async fn take(g: &Arc<Gate>, version: &str, size: u64, sha256: &str, r: quinn::R
         let _ = tokio::fs::remove_file(&tmp).await;
         return Err("the new version does not start".into());
     }
-    tokio::fs::rename(&tmp, g.dir.join(NEW)).await.map_err(e)
+    let to = g.dir.join(PROGRAM);
+    tokio::fs::create_dir_all(to.parent().unwrap_or(&g.dir)).await.map_err(e)?;
+    tokio::fs::rename(&tmp, to).await.map_err(e)
 }

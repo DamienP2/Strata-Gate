@@ -395,7 +395,7 @@ mod tests {
         write(&mut pw, &Open::Program { version: "9.9.9".into(), size: 3, sha256: "00".into() }).await.unwrap();
         pw.write_all(b"abc").await.unwrap();
         assert!(read::<Opened>(&mut pr).await.unwrap().error.unwrap().contains("checksum"));
-        assert!(!dir.join(update::NEW).exists());
+        assert!(!dir.join(update::PROGRAM).exists());
 
         // Oublié : il faut un nouveau code.
         write(&mut w, &ToGate::Forget).await.unwrap();
