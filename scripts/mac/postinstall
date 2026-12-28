@@ -1,0 +1,26 @@
+#!/bin/bash
+# L'installateur Mac : la même installation que scripts/install.sh, puis le code dans une fenêtre.
+set -uo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin LANG=fr_FR.UTF-8
+here="$(cd "$(dirname "$0")" && pwd)"
+said="$(mktemp)"
+trap 'rm -f "$said"' EXIT
+# Le code ne reste pas dans le journal de l'installateur : la sortie n'y va que si ça échoue.
+if ! /bin/bash "$here/install.sh" "$here/strata-gate" > "$said" 2>&1; then
+  cat "$said"
+  exit 1
+fi
+/usr/local/bin/strata-gate status | grep -q '^relié à' && exit 0
+who="$(stat -f %Su /dev/console)"
+if [ -n "$who" ] && [ "$who" != root ]; then
+  code="$(/usr/local/bin/strata-gate code)"
+  nohup launchctl asuser "$(id -u "$who")" sudo -u "$who" osascript - "$code" > /dev/null 2>&1 <<'AS' &
+on run argv
+  set theCode to item 1 of argv
+  activate
+  set r to display dialog "Dans Strata Core, Réglages › Gate › Ajouter un Gate, avec ce code (valable une heure) :" & return & return & theCode with title "Strata Gate" buttons {"Fermer", "Copier le code"} default button "Copier le code" with icon note
+  if button returned of r is "Copier le code" then set the clipboard to theCode
+end run
+AS
+fi
+exit 0

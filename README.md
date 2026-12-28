@@ -9,7 +9,12 @@ Le relais entre Internet et Strata Core. Il se pose dans la DMZ ; le Core reste 
 
 ## Installer
 
-Ubuntu ou Debian (x86-64), ou un Mac (macOS 12 ou plus, Intel ou Apple) :
+Sur un Mac (macOS 12 ou plus, Intel ou Apple), ouvrir
+[Strata-Gate.pkg](https://github.com/DamienP2/Strata-Gate/releases/latest/download/Strata-Gate.pkg). Il n'est pas signé
+par Apple : macOS le bloque la première fois, il s'autorise dans Réglages Système › Confidentialité et sécurité ›
+« Ouvrir quand même ».
+
+Sur Ubuntu ou Debian (x86-64), ou sur un Mac par le Terminal :
 
 ```
 curl -fsSL https://github.com/DamienP2/Strata-Gate/releases/latest/download/install.sh | sudo bash

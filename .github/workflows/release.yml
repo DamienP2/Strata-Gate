@@ -1,7 +1,7 @@
 name: Release
 
 # Lancée à la main avec une version (« 0.1.0 ») : publie v<version> avec le programme pour Linux
-# (binaire statique : n'importe quel Ubuntu ou Debian) et pour Mac (Intel et Apple), install.sh, release.json et SHA256SUMS.
+# (binaire statique : n'importe quel Ubuntu ou Debian) et pour Mac (Intel et Apple), l'installateur Mac, install.sh, release.json et SHA256SUMS.
 on:
   # Ce fichier change : tout est construit, rien n'est publié.
   push:
@@ -38,10 +38,13 @@ jobs:
           lipo -create -output strata-gate target/{aarch64,x86_64}-apple-darwin/release/strata-gate
           codesign --force --sign - strata-gate
           ./strata-gate --version
+          scripts/mac-pkg.sh strata-gate "$(./strata-gate --version | cut -d' ' -f2)" Strata-Gate.pkg
       - uses: actions/upload-artifact@v4
         with:
           name: mac
-          path: strata-gate
+          path: |
+            strata-gate
+            Strata-Gate.pkg
 
   release:
     needs: mac
@@ -75,9 +78,10 @@ jobs:
           cp scripts/install.sh dist/
           M="strata-gate-$VERSION-macos-universal"
           cp mac/strata-gate "dist/$M"
+          cp mac/Strata-Gate.pkg dist/
           sum() { sha256sum "dist/$1" | cut -d' ' -f1; }
           printf '{"name":"Strata Gate","version":"%s","assets":[{"kind":"gate-linux-x86_64","name":"%s","sha256":"%s"},{"kind":"gate-macos-universal","name":"%s","sha256":"%s"}]}\n' "$VERSION" "$F" "$(sum "$F")" "$M" "$(sum "$M")" > dist/release.json
-          (cd dist && sha256sum "$F" "$M" install.sh release.json > SHA256SUMS)
+          (cd dist && sha256sum "$F" "$M" Strata-Gate.pkg install.sh release.json > SHA256SUMS)
           cat dist/release.json
       - uses: actions/upload-artifact@v4
         with:

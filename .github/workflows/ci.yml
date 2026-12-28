@@ -21,7 +21,7 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
-      - run: bash -n scripts/install.sh
+      - run: for f in scripts/*.sh scripts/mac/postinstall; do bash -n $f; done
 
   # Sur un vrai Mac : les tests, puis l'installation, deux fois (la seconde met à jour).
   mac:
@@ -42,3 +42,18 @@ jobs:
           sudo lsof -nP -a -u _stratagate -i | tee /dev/stderr | grep -q ':443 (LISTEN)'
           sudo lsof -nP -a -u _stratagate -i UDP | grep -q ':7443'
           sudo pkill -9 -u _stratagate -x strata-gate; sleep 4; pgrep -u _stratagate -x strata-gate
+      # Par-dessus : la même chose avec l'installateur, qui montre le code dans une fenêtre.
+      - name: Installateur
+        run: |
+          scripts/mac-pkg.sh target/debug/strata-gate 0.0.1 Strata-Gate.pkg
+          old=$(pgrep -u _stratagate -x strata-gate)
+          sudo installer -pkg Strata-Gate.pkg -target / || { tail -n 60 /var/log/install.log; exit 1; }
+          sleep 5; new=$(pgrep -u _stratagate -x strata-gate); [ "$old" != "$new" ]
+          pgrep -fl 'osascript - [A-Z0-9]{4}-[A-Z0-9]{4}'
+          screencapture -x fenetre.png || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installateur
+          path: |
+            Strata-Gate.pkg
+            fenetre.png
