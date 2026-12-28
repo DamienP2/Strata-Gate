@@ -50,6 +50,11 @@ fn main() {
             _ => return println!("{HELP}"),
         }
     }
+    if matches!(what.as_str(), "run" | "code") {
+        if let Err(e) = std::fs::create_dir_all(&dir) {
+            stop(&format!("{} : {e}", dir.display()));
+        }
+    }
     let r = match what.as_str() {
         "run" => run(dir, link, https, private),
         "code" => store::new_code(&dir).map(|c| println!("{c}")),

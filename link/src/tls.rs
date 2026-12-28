@@ -34,8 +34,8 @@ impl Identity {
             return Err(std::io::Error::other(format!("{}: not a certificate and its key", file.display())));
         }
         let ck = rcgen::generate_simple_self_signed(vec!["strata-gate".to_string()]).map_err(std::io::Error::other)?;
-        private(file, format!("{}{}", ck.cert.pem(), ck.key_pair.serialize_pem()).as_bytes())?;
-        let key = PrivateKeyDer::try_from(ck.key_pair.serialize_der()).map_err(std::io::Error::other)?;
+        private(file, format!("{}{}", ck.cert.pem(), ck.signing_key.serialize_pem()).as_bytes())?;
+        let key = PrivateKeyDer::try_from(ck.signing_key.serialize_der()).map_err(std::io::Error::other)?;
         Ok(Identity { cert: ck.cert.der().clone(), key })
     }
 

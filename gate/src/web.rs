@@ -101,7 +101,7 @@ pub fn apply(g: &Arc<Gate>, me: &Arc<Core>, want: &Want) {
 
 fn self_signed(host: &str) -> Result<Arc<rustls::ServerConfig>, String> {
     let ck = rcgen::generate_simple_self_signed(vec![host.to_string()]).map_err(|e| e.to_string())?;
-    let key = PrivateKeyDer::try_from(ck.key_pair.serialize_der())?;
+    let key = PrivateKeyDer::try_from(ck.signing_key.serialize_der())?;
     let mut c = rustls::ServerConfig::builder_with_provider(strata_gate_link::tls::crypto())
         .with_safe_default_protocol_versions()
         .map_err(|e| e.to_string())?
