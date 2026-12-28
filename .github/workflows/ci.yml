@@ -25,7 +25,7 @@ jobs:
 
   # Sur un vrai Mac : les tests, puis l'installation, deux fois (la seconde met à jour).
   mac:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
