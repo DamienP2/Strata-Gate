@@ -3,6 +3,10 @@ name: Release
 # Lancée à la main avec une version (« 0.1.0 ») : publie v<version> avec le programme pour Linux
 # (binaire statique : n'importe quel Ubuntu ou Debian) et pour Mac (Intel et Apple), install.sh, release.json et SHA256SUMS.
 on:
+  # Ce fichier change : tout est construit, rien n'est publié.
+  push:
+    branches: ['**']
+    paths: ['.github/workflows/release.yml']
   workflow_dispatch:
     inputs:
       version:
